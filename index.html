@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canon Printer Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Antonio:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0074bd;--ink:#323232;--grey:#5e6063;--line:#d0d2d3;--tint:#e6f1f9;--green:#1b7f3b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Montserrat',Arial,sans-serif;color:#000;background:#fff;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:0;background:none}
+.hidden{display:none!important}
+
+/* device switch */
+.devsw{position:fixed;left:16px;bottom:16px;z-index:200;display:flex;background:#111;border-radius:999px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.devsw button{color:#fff;font-size:12px;font-weight:600;padding:8px 14px;border-radius:999px;opacity:.7}
+.devsw button.on{background:var(--blue);opacity:1}
+#phone{display:contents}
+.sb,.isl,.hbar{display:none}
+body.m{background:#e3e6ea;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px 0}
+body.m #phone{display:flex;flex-direction:column;position:relative;flex:none;width:414px;height:min(884px,calc(100vh - 32px));border:12px solid #14161a;border-radius:56px;background:#fff;overflow:hidden;box-shadow:0 0 0 2px #3b3f46,0 30px 70px rgba(0,0,0,.32)}
+body.m #app{width:100%;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:#fff;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior:contain}
+body.m #app::-webkit-scrollbar{display:none}
+body.m:not(.real) .sb{display:flex;flex:none;height:46px;align-items:flex-end;justify-content:space-between;padding:0 30px 6px 34px;font-size:15px;font-weight:600;color:#111;background:#fff;position:relative;z-index:5}
+body.m:not(.real) .sb svg{height:12px;width:auto;margin-left:6px}
+body.m:not(.real) .sb .ic{display:flex;align-items:center}
+body.m:not(.real) .isl{display:block;position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:30px;border-radius:16px;background:#000;z-index:6}
+body.m:not(.real) .hbar{display:block;position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:3px;background:#111;z-index:6;pointer-events:none}
+body.real{padding:0;display:block;background:#fff}
+body.real #phone{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}
+body:not(.m) .only-m{display:none!important}
+body.m .only-d{display:none!important}
+
+/* header (real HTML; logo is a crop of the Figma capture) */
+.wrapx{max-width:1760px;margin:0 auto;padding:0 32px}
+.logo-c{display:block;width:106px;height:25px;background:url(img/header.png) -30px -14px/1440px 106px no-repeat;cursor:pointer;flex:none}
+.vdiv{width:1px;height:24px;background:#d8d8d8;flex:none}
+.hdr-d{background:#fff;position:relative;z-index:20}
+.hdr-d .hin{height:106px}
+.hdr-d .h1r{height:52px;display:flex;align-items:center;gap:16px;padding-top:2px}
+.hdr-d .store{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;color:#323232;margin-left:2px}
+.hdr-d .store img{width:16px;height:16px}
+.hsearch{flex:1 1 auto;max-width:520px;min-width:260px;margin:0 auto;height:40px;border:1.5px solid #6e7276;border-radius:22px;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:14px;color:#6e7276;white-space:nowrap}
+.hsearch svg{width:20px;height:20px;flex:none}
+.hicons{display:flex;align-items:center;gap:14px}
+.hicons svg{width:22px;height:22px;display:block}
+.hdr-d nav{height:54px;display:flex;align-items:center;justify-content:center;gap:28px;font-size:14px;font-weight:500;color:#323232;padding-top:2px;white-space:nowrap}
+.hdr-d nav a{cursor:default}
+.hdr-m{background:#fff;padding:14px 16px 12px;border-bottom:1px solid #eee}
+.hdr-m .tr{display:flex;align-items:center;gap:14px;height:32px}
+.hdr-m .logo-c{width:106px;height:25px;margin-top:2px}
+.hdr-m .store{flex:1;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500;color:#323232}
+.hdr-m .store img{width:16px;height:16px}
+.hdr-m .tr svg{width:24px;height:24px;flex:none}
+.hdr-m .srch{display:none;margin-top:12px;height:44px;border:1.5px solid #323232;border-radius:22px;align-items:center;gap:10px;padding:0 16px;font-size:14px;color:#6e7276}
+.hdr-m .srch svg{width:20px;height:20px;flex:none}
+#plp .hdr-m .srch{display:flex}
+
+/* PLP */
+.plp-main{max-width:1760px;margin:0 auto;padding:0 32px 72px}
+.bc{display:flex;align-items:center;gap:8px;font-size:12px;color:#0071b8;margin-top:26px;height:16px}
+.bc img{width:16px;height:16px}
+.plp-h1{font-family:'Antonio','Montserrat',Impact,sans-serif;font-weight:700;font-size:64px;line-height:76px;color:#000;margin-top:14px}
+.plp-p{font-size:15px;line-height:24px;color:#323232;margin-top:14px;max-width:1376px}
+.rm{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:#0071b8;margin-top:28px}
+.rm img{width:16px;height:16px}
+.plp-cols{display:grid;grid-template-columns:320px minmax(0,1fr);gap:32px;margin-top:40px;align-items:start}
+.flt{display:flex;flex-direction:column}
+.flt .fh{background:#0071b8;color:#fff;font-weight:700;font-size:16px;height:52px;display:flex;align-items:center;padding:0 16px}
+.flt .fr{border:1px solid #d8d8d8;border-top:0;min-height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:13px;color:#323232}
+.flt .fr b{flex:1;font-weight:700}
+.flt .fr span{flex:1}
+.flt .fr img.ch{width:16px;height:16px}
+.flt .fr.sw{height:56px}
+.flt .fr.sw img{width:44px;height:26px}
+.flt .nw{padding:12px;border:1px solid #d8d8d8;border-top:0}
+.notice{background:#f2f8ec;border:1px solid #7fa95a;display:flex;align-items:center;gap:10px;padding:14px;font-size:13px;color:#323232}
+.notice span{flex:1}.notice img{width:24px;height:24px}
+.flt .fr.pr{flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px 18px;font-size:12px}
+.flt .rl{display:flex;justify-content:space-between;font-size:11px}
+.flt .rl span{flex:none}
+.flt .pr img{width:100%;height:16px}
+.tb{display:flex;align-items:center;height:52px;gap:16px}
+.tb .seg{display:flex}
+.tb .seg div{height:52px;display:flex;align-items:center;gap:8px;padding:0 18px;border:1px solid #c8c8c8;font-size:13px;font-weight:500;color:#323232}
+.tb .seg div:first-child{border:2px solid #0071b8;border-radius:4px}
+.tb .seg div:last-child{border-radius:4px}
+.tb .seg i{font-style:normal;font-size:14px;font-weight:400}
+.tb .sort{width:214px;height:52px;border:1px solid #c8c8c8;border-radius:4px;display:flex;align-items:center;padding:0 14px;font-size:13px;color:#323232}
+.tb .sort span{flex:1}.tb .sort img{width:16px;height:16px}
+.tb .sp{flex:1}
+.tb .pg{display:flex;align-items:center;gap:14px;font-size:13px;color:#323232}
+.tb .pg img{width:20px;height:20px}
+.tb .pg .lf{transform:rotate(180deg)}
+.tb .pg .pn{width:62px;height:52px;border:1px solid #c8c8c8;border-radius:4px;display:flex;align-items:center;padding:0 12px}
+.tb .pg .pn span{flex:1}.tb .pg .pn img{width:16px;height:16px}
+.nres{font-weight:700;font-size:16px;color:#000;margin:20px 0 20px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:36px 24px;align-items:start}
+.pc{display:flex;flex-direction:column;min-width:0}
+.pc .im{position:relative;background:#f5f6f6;aspect-ratio:1/1;width:100%}
+.pc .im>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pc .ex{position:absolute;left:0;top:0;background:#000;color:#fff;font-weight:700;font-size:12px;padding:6px 10px}
+.pc .qv{position:absolute;left:50%;bottom:11px;transform:translateX(-50%);width:120px;height:33px;border:1.5px solid #0071b8;border-radius:17px;background:#fff;color:#0071b8;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.pc .sm3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding-top:6px}
+.pc .sm3 div{position:relative;aspect-ratio:105/79;overflow:hidden}
+.pc .sm3 img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .sm3 .more:after{content:"+8";position:absolute;inset:0;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#000}
+.pc .bd{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:12px}
+.pc .nm{font-size:14px;line-height:20px;color:#000}
+.pc .nm b{font-weight:700}
+.pc .rt{display:flex;align-items:center;gap:2px;font-size:12px;color:#6e7276}
+.pc .rt img{width:14px;height:13px}
+.pc .rt span{margin-left:4px;white-space:pre}
+.pc .rv{font-size:11px;line-height:16px;color:#6e7276}
+.pc .tg{display:flex;gap:8px}
+.pc .tg i{font-style:normal;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:2px;white-space:nowrap}
+.pc .bl{display:flex;gap:6px;font-size:12px;line-height:17px;color:#323232}
+.pc .pr{display:flex;flex-direction:column;gap:2px}
+.pc .pr b{font-size:16px;font-weight:700;color:#000}
+.pc .pr .was{display:flex;gap:6px;font-size:11px}
+.pc .pr .was s{color:#6e7276}.pc .pr .was em{font-style:normal;font-weight:500;color:#c8102e}
+.pc .pr .mo{font-size:11px;color:#0071b8}
+.pc .dl{font-size:11px;font-weight:500;color:#417505}
+.pc .st{font-size:11px;color:#417505}
+.pc .add{width:174px;height:47px;border-radius:24px;background:#417505;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.pc .wl{font-size:12px;color:#0071b8;white-space:pre}
+.entry{align-self:stretch;min-height:480px;border-radius:14px;overflow:hidden;background:linear-gradient(to right,#005ab4,#0074bd);display:flex;flex-direction:column;cursor:pointer;color:#fff;text-align:center;transition:box-shadow .2s,transform .2s}
+.entry:hover{box-shadow:0 14px 32px rgba(0,60,120,.35);transform:translateY(-2px)}
+.entry .ph{height:200px;flex:none;overflow:hidden}
+.entry .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.entry .eb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 24px 24px}
+.entry h3{font-size:24px;font-weight:700}
+.entry p{font-size:15px;line-height:1.35}
+.entry .eb .btn{background:#fff;color:var(--blue);height:48px;padding:0 28px;border-radius:30px;font-size:15px;letter-spacing:0;margin-top:4px}
+.entry:hover .btn{filter:none;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.banner{background:#e6f1f9;border:1px solid #b9d6eb;border-radius:14px;overflow:hidden;cursor:pointer}
+.banner .ph{height:170px}.banner .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.banner .bb{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.banner h3{font-size:20px;color:#323232}.banner p{font-size:14px;line-height:21px;color:#323232}
+.banner .btn{height:48px;padding:0 28px;border-radius:30px;font-size:15px;letter-spacing:0}
+.mfilt{display:none}
+body.m .plp-main{padding:12px 16px 0}
+body.m .bc{margin-top:0}
+body.m .plp-h1{font-size:44px;line-height:52px;margin-top:14px}
+body.m .plp-p{font-size:14px;line-height:22px;margin-top:14px}
+body.m .rm{margin-top:14px}
+body.m .plp-cols{display:block;margin-top:14px}
+body.m .flt,body.m .tb>*:not(.msort){display:none}
+body.m .mfilt{display:flex;flex-direction:column;gap:14px}
+.mfilt .fb{align-self:flex-start;background:#2e67b1;color:#fff;font-weight:700;font-size:13px;height:48px;padding:0 22px;border-radius:24px;display:flex;align-items:center}
+.mfilt .hs{display:flex;align-items:center;gap:10px;font-size:13px;color:#323232}
+.mfilt .hs span{flex:1}.mfilt .hs img{width:44px;height:26px}
+.mfilt .sort{height:48px;border:1px solid #c8c8c8;border-radius:4px;display:flex;align-items:center;padding:0 14px;font-size:13px;color:#323232}
+.mfilt .sort span{flex:1}.mfilt .sort img{width:16px;height:16px}
+body.m .nres{margin:14px 0}
+body.m .tb{display:none}
+body.m .pgrid{display:flex;flex-direction:column;gap:28px}
+body.m .pc .nm{font-size:15px;line-height:21px}
+body.m .pc .sm3 div{aspect-ratio:116/87}
+body.m .pc.hm{display:none}
+.dnote{font-size:11px;color:#777;padding:6px 16px;line-height:normal}
+.mnote{display:none;font-size:11px;font-weight:500;color:#6b6b6b;padding:24px 16px 20px}
+body.m .mnote{display:block}
+
+/* questions */
+.wrap-d{max-width:1440px;margin:0 auto;position:relative}
+.q{display:flex;flex-direction:column;align-items:center;padding:56px 0 64px;min-height:calc(100vh - 106px);scroll-margin-top:0}
+.q.reveal{animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.q .top{width:1200px;display:flex;justify-content:flex-end;height:44px;align-items:center;margin-bottom:12px}
+.q .top.hide{visibility:hidden}
+.txt{color:var(--blue);font-weight:600;font-size:14px;letter-spacing:.42px;text-decoration:underline;text-underline-position:from-font;padding:0 4px;height:48px}
+.q h2{font-size:36px;line-height:44px;font-weight:700;text-align:center;width:1200px;margin-top:20px}
+.q .sub{color:var(--grey);font-size:16px;margin-top:8px;text-align:center}
+.answers{width:1200px;display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-top:32px}
+.answers.tall{gap:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 28px;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;font-size:14px;letter-spacing:.42px;transition:filter .15s,transform .15s}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:#fff;color:var(--blue);border:2px solid var(--blue);padding:0 24px;font-size:15px;letter-spacing:0}
+.btn.nxt{margin-top:28px}
+.nxbar{display:flex;flex-direction:column;align-items:center}
+.hint{color:#b3261e;font-size:13px;height:18px;margin-top:10px;opacity:0;transition:.2s}
+.hint.on{opacity:1}
+
+/* photo cards */
+.card{position:relative;width:224px;height:200px;border-radius:10px;overflow:hidden;background:#222;cursor:pointer;color:#fff;text-align:left;flex:none}
+.card.tall{width:282px;height:420px}
+.card img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .scrim{position:absolute;left:0;right:0;bottom:0;height:140px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.55) 50%,rgba(0,0,0,.92))}
+.card .lbl{position:absolute;left:48px;right:12px;bottom:32px;min-height:24px;display:flex;align-items:center;font-weight:600;font-size:17px;line-height:22px}
+.card.tall .lbl{left:16px;right:16px;bottom:16px;align-items:flex-end}
+.card .box{position:absolute;left:14px;bottom:32px;width:24px;height:24px;border-radius:6px;border:2px solid #fff;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.card .box img{width:14px;height:14px;display:none}
+.card::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;border:0 solid var(--blue);transition:.12s}
+.card:hover::after{border-width:2px;border-color:rgba(0,116,189,.45)}
+.card:hover{box-shadow:0 10px 24px rgba(0,51,102,.28)}
+.card.sel::after{border-width:4px;border-color:var(--blue)}
+.card.sel .box{background:var(--blue)}
+.card.sel .box img{display:block}
+.card .info{position:absolute;right:12px;top:10px;width:32px;height:32px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center}
+.card .info img{width:20px;height:20px}
+/* option tiles */
+.tile{width:384px;height:240px;border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 24px;cursor:pointer;transition:.12s}
+.tile img{width:100px;height:100px}
+.tile b{font-size:17px;line-height:22px;text-align:center}
+.tile:hover{border-color:var(--blue);box-shadow:0 8px 20px rgba(0,51,102,.12)}
+.tile.sel{background:var(--tint);border:2px solid var(--blue)}
+.tile.none{height:200px;width:224px}
+.card.none{background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:28px 24px;color:#000}
+.card.none::after{display:none}
+.card.none b{font-size:17px;line-height:22px;text-align:center}
+.card.none.sel{background:var(--tint);border:2px solid var(--blue)}
+
+/* progress */
+.prog-v{position:fixed;right:max(42px,calc((100vw - 1440px)/2 + 42px));top:294px;display:flex;flex-direction:column;gap:10px;z-index:50}
+.prog-v i{width:14px;height:36px;border-radius:7px;background:#e3e5eb;display:block;transition:.25s}
+.prog-v i.done{background:var(--blue)}
+.prog-v i.cur{background:#fff;box-shadow:inset 0 0 0 3px var(--blue)}
+.prog-h{display:none}
+body.m .prog-v{display:none}
+body.m .prog-h{display:flex;gap:4px;position:sticky;top:0;z-index:50;background:#fff;padding:12px 16px 8px}
+.prog-h i{flex:1;height:6px;border-radius:3px;background:#e3e5eb;display:block;transition:.25s}
+.prog-h i.done,.prog-h i.cur{background:var(--blue)}
+
+/* info tooltip */
+.card .info{cursor:help}
+.tip{display:none;position:absolute;right:-4px;top:34px;width:196px;background:#323232;color:#fff;font-size:12px;font-weight:500;line-height:17px;padding:10px 12px;border-radius:8px;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:6;cursor:default}
+.tip:before{content:"";position:absolute;right:14px;top:-5px;width:10px;height:10px;background:#323232;transform:rotate(45deg)}
+body:not(.m) .info:hover .tip,.info:focus-visible .tip,.info.open .tip{display:block}
+body.m .tip{width:150px}
+
+/* results */
+.res{padding:24px 120px 72px;max-width:1440px;margin:0 auto}
+.res .nav{display:flex;justify-content:space-between;align-items:center;height:44px}
+.back{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--ink)}
+.back img{width:24px;height:24px}
+.res .acts{display:flex;gap:8px}
+.lblh{font-size:13px;font-weight:700;letter-spacing:1.04px;margin:48px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:500;color:var(--ink);background:#fff}
+.rec-h{display:flex;justify-content:space-between;align-items:flex-start;margin-top:48px}
+.rec-h h2{font-size:32px;line-height:40px}
+.rec-acts{display:flex;gap:12px;align-items:center}
+.rec-acts .btn{gap:10px;white-space:nowrap}
+.rec-acts svg{width:20px;height:20px;flex:none}
+.rec-acts svg.cmpico{width:30px;height:22px}
+.rec-acts .txt{display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.rec-acts .txt:hover{text-decoration:underline}
+body.m .rec-acts .txt{justify-content:center}
+.rec-h p,.alt-h p{color:var(--grey);font-size:16px;margin-top:6px}
+.reccard{margin-top:24px;border:2px solid var(--blue);border-radius:20px;min-height:480px;display:flex;overflow:hidden;box-shadow:0 12px 32px rgba(0,51,102,.1)}
+.reccard .im{width:500px;background:#f5f5f5;display:flex;align-items:flex-start;justify-content:center;padding-top:28px;position:relative;flex:none}
+.reccard .im img{width:420px;height:420px;object-fit:contain}
+.badge{position:absolute;left:24px;top:24px;background:#000;color:#fff;font-size:12px;font-weight:700;letter-spacing:.96px;padding:8px 14px;border-radius:999px}
+.reccard .dt{flex:1;padding:44px 48px;display:flex;flex-direction:column;gap:20px}
+.reccard h3{font-size:40px;line-height:48px}
+.sm{font-size:12px;font-weight:600;color:var(--grey);letter-spacing:.72px;margin-bottom:10px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{position:relative;border:1px solid var(--line);background:#f5f5f5;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500;color:var(--grey);white-space:nowrap}
+.tag.m{background:#fff;border:0;color:var(--ink);font-weight:600;padding:7px 10px 7px 28px}
+.tag.m::before{content:"";position:absolute;left:0;top:50%;width:20px;height:20px;margin-top:-10px;background:url(img/check-blue.svg) center/contain no-repeat}
+.reccard .sp{flex:1}
+.specbtn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-family:inherit;font-weight:600;font-size:14px;line-height:21px;color:#000;padding:4px 0}
+.specbtn:hover{text-decoration:underline}
+.specbtn img{width:16px;height:16px;transition:transform .2s}
+.specbtn[aria-expanded="true"] img{transform:rotate(180deg)}
+.specl{display:none;list-style:disc;margin:10px 0 0;padding-left:20px;font-size:14px;line-height:24px;color:#323232}
+.specl.on{display:block}
+.specl li::marker{color:#323232}
+.reccard hr,.altc hr{border:0;border-top:1px solid #e3e4e5}
+.pa{display:flex;justify-content:space-between;align-items:center;height:60px}
+.price{font-size:36px;font-weight:700;line-height:42px}
+.cb{display:inline-block;background:var(--tint);color:#005ab4;font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;vertical-align:middle;margin-left:12px}
+.pa small{display:block;font-size:13px;color:var(--grey);margin-top:4px}
+.alt-h{margin-top:64px}
+.alt-h h2{font-size:28px;line-height:36px}
+.alts{display:flex;gap:24px;margin-top:24px}
+.altc{width:384px;border:1px solid #e0e0e0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.altc .im{height:280px;background:#f5f5f5;display:flex;align-items:center;justify-content:center}
+.altc .im img{width:260px;height:260px;object-fit:contain}
+.altc .bd{padding:28px;display:flex;flex-direction:column;gap:14px;flex:1}
+.altc h3{font-size:24px;line-height:30px}
+.altc p.d{font-size:14px;line-height:22px;color:var(--grey);height:66px;overflow:hidden}
+.altc .price{font-size:28px;line-height:34px}
+.altc .price small{display:block;font-size:13px;font-weight:400;color:var(--grey);line-height:normal;margin-top:2px}
+.altc .btn{width:100%;margin-top:auto}
+.pw{margin-top:48px;font-size:12px;font-weight:700;letter-spacing:.72px;color:#0b2a4a}
+.ans-acc{display:none}
+
+/* compare */
+.cmp{padding:28px 120px 56px;max-width:1440px;margin:0 auto}
+.cmp .bk{font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;display:inline-block}
+.cmp h1{font-size:36px;margin:12px 0}
+.cmp .lead{font-size:15px;color:#6b6b6b}
+.ctab{display:flex;margin-top:16px;width:1200px}
+.ctab .lab{width:220px;flex:none}
+.ctab .cols{display:flex;flex:none}
+.col{width:245px;flex:none}
+.chd{height:364px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;border-bottom:1px solid #e6e6e6}
+.chd .tr{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:32px}
+.bm{background:#000;color:#fff;font-size:10px;font-weight:700;padding:4px 8px}
+.x{width:32px;height:32px;border-radius:16px;border:1.5px solid #bdbdbd;background:#fff;font-size:22px;line-height:1;color:#111;display:flex;align-items:center;justify-content:center}
+.x:hover{border-color:#000}
+.x[disabled]{opacity:.3;cursor:not-allowed}
+.chd .im{height:160px;width:100%;background:#f5f6f6;border-radius:8px}
+.chd .im img{width:100%;height:100%;object-fit:contain}
+.chd b{font-size:16px;text-align:center}
+.chd .p{font-size:18px;font-weight:700}
+.chd .btn{width:100%;height:44px;border-radius:30px}
+.cl{padding:20px 16px 16px 20px;height:364px}
+.cl b{display:block;font-size:16px;margin-bottom:6px}
+.cl span{font-size:13px;color:#6b6b6b;line-height:1.4}
+.cell{height:52px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #e6e6e6;font-size:14px;font-weight:500;color:var(--ink);padding:0 12px;text-align:center}
+.cell.l{justify-content:flex-start;font-weight:500}
+.cell.l.s{font-weight:600}
+.ctab .cols .cell:nth-child(odd){}
+.sec{height:34px;display:flex;align-items:center;padding:0 12px;background:#f4f8fb;font-size:11px;font-weight:700;color:#6b6b6b}
+.yes{display:inline-flex;align-items:center;gap:6px;background:#e8f5ec;border:1px solid #2e8b57;color:#1b6b3a;border-radius:14px;padding:4px 10px 4px 8px;font-size:12px;font-weight:600}
+.yes::before{content:"";width:14px;height:14px;background:url(img/check-green.svg) center/contain no-repeat}
+.addslot{width:230px;margin-left:12px;margin-bottom:0;border:2px dashed #b9d6ea;border-radius:8px;background:#f8fbfd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;color:var(--blue);font-weight:600;font-size:14px;align-self:stretch;height:884px;flex:none}
+.addslot .pl{width:40px;height:40px;border-radius:20px;background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:22px}
+.addslot small{color:#777;font-weight:400;font-size:11px}
+.slots{display:flex;flex-direction:column;gap:12px}
+.slots .addslot{height:auto;flex:1;margin-left:12px}
+
+
+/* ===== Canon Camera Assistant (Canon Store look: Montserrat, #0071b8, pill buttons, 14px cards) ===== */
+.ask{display:inline-flex;gap:6px;align-items:center;color:#0071b8;font-weight:600;font-size:14px;line-height:21px;text-decoration:underline;text-underline-position:from-font;cursor:pointer;align-self:flex-start}
+.ask img{width:16px;height:16px}
+.ask:hover{filter:brightness(.85)}
+.zoe{--ci:#0071b8;--cb:#c8c8c8;--ct:#323232;--cs:#6e7276;position:fixed;right:24px;bottom:24px;width:480px;max-width:calc(100vw - 32px);height:min(640px,calc(100vh - 48px));background:#fff;border:1px solid #d8d8d8;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.2);display:none;flex-direction:column;z-index:400;overflow:hidden;font-family:'Montserrat',Arial,sans-serif;color:var(--ct)}
+.zoe.open{display:flex}
+.zoe.min{height:auto}
+.zoe.min .zc,.zoe.min .zf{display:none}
+.zh{background:#0071b8;min-height:60px;flex:none;display:flex;align-items:center;gap:6px;padding:8px 12px 8px 16px}
+.zh .ztile{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.zh .ztile img{width:18px;height:18px}
+.zh .tt{flex:1;padding-left:6px;font-weight:700;font-size:16px;line-height:24px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zh button{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.zh button:hover{background:rgba(255,255,255,.28)}
+.zh button img{width:18px;height:18px}
+.zc{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:16px 16px 12px;background:#fff}
+.zc::before{content:"";flex:1}
+.zb{background:#f5f6f6;border-radius:14px;padding:12px 14px;max-width:92%;font-size:14px;line-height:21px;color:var(--ct);align-self:flex-start}
+.zb small{display:block;margin-top:6px;font-size:12px;line-height:18px;color:var(--cs)}
+.zb small a{color:#0071b8;text-decoration:underline;text-underline-position:from-font}
+.zb.me{background:#0071b8;color:#fff;padding:10px 14px;max-width:80%;align-self:flex-end;font-weight:500}
+.zchips{display:flex;flex-wrap:wrap;gap:8px}
+.zchip{background:#fff;border:1.5px solid #0071b8;border-radius:999px;padding:7px 14px;font-size:12px;line-height:18px;font-weight:600;color:#0071b8;font-family:inherit;text-align:left;transition:background .15s}
+.zchip:hover{background:#e6f1f9}
+.zf{padding:4px 16px 16px;flex:none;background:#fff}
+.zrow{display:flex;gap:8px;align-items:center}
+.zfield{flex:1;height:44px;border:1.5px solid #323232;border-radius:22px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 18px}
+.zfield:focus-within{border-color:#0071b8;box-shadow:0 0 0 1px #0071b8}
+.zfield input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:14px;line-height:21px;color:var(--ct);background:none}
+.zfield input::placeholder{color:var(--cs)}
+.zbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.zbtn.send{background:#0071b8}
+.zbtn.send:hover{filter:brightness(1.1)}
+.zbtn.send img{width:20px;height:20px}
+.znote{margin-top:8px;font-size:11px;line-height:16px;color:var(--cs)}
+/* phone: the assistant becomes a full-screen sheet inside the device frame */
+body.m:not(.real) .zoe{position:absolute;inset:0;width:auto;max-width:none;height:auto;border:0;border-radius:0;box-shadow:none;z-index:4}
+body.m:not(.real) .zh{padding-top:46px;border-radius:0}
+body.m:not(.real) .zf{padding:4px 16px 28px}
+body.m:not(.real) .zoe.min{inset:auto 12px 22px 12px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:7}
+body.m:not(.real) .zoe.min .zh{padding-top:8px}
+body.real .zoe{inset:0;width:auto;max-width:none;height:auto;border:0;border-radius:0;box-shadow:none}
+body.real .zoe.min{inset:auto 8px 8px 8px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+body.real .zf{padding:4px 16px 16px}
+body.zoe-open:not(.real) .sb{background:transparent;color:#fff}
+body.zoe-open:not(.real) .sb svg{filter:brightness(0) invert(1)}
+
+/* mobile compare: sticky camera names */
+.cbar{display:none}
+body.m .cbar{display:block;position:sticky;top:0;height:0;z-index:30}
+.cbar-w{position:absolute;left:0;right:0;top:0;background:#fff;border-bottom:1px solid #e6e6e6;box-shadow:0 6px 14px rgba(0,0,0,.08);overflow:hidden;opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .2s,transform .2s}
+.cbar.on .cbar-w{opacity:1;transform:none}
+.cbar-in{display:flex;padding:8px 0 8px 16px;width:max-content;min-width:100%;will-change:transform}
+.cbar .c{width:150px;flex:none;display:flex;align-items:center;gap:8px;padding-right:8px}
+.cbar .c img{width:44px;height:44px;object-fit:contain;background:#f5f6f6;border-radius:6px;flex:none}
+.cbar .c b{font-size:12px;line-height:15px;color:var(--ink)}
+
+/* ===== MOBILE overrides ===== */
+body.m #app{container-type:size;scroll-snap-type:y mandatory;scroll-padding-top:26px}
+body.m .q{padding:24px 16px 40px;min-height:calc(100cqh - 26px);scroll-snap-align:start}
+body.m .nxbar{position:sticky;bottom:0;z-index:20;align-self:stretch;margin:auto -16px -40px;padding:12px 16px 30px;background:#fff;box-shadow:0 -6px 16px rgba(0,0,0,.08)}
+body.m .nxbar .btn.nxt{margin-top:0;width:100%}
+body.m .nxbar .hint{height:auto;margin:0 0 8px;text-align:center}
+body.m .nxbar .hint:not(.on){display:none}
+body.m .q .top{width:100%;margin:0 0 4px}
+body.m .q h2{width:100%;font-size:24px;line-height:30px;text-align:left;margin-top:12px}
+body.m .q .sub{text-align:left;width:100%;margin-top:6px;font-size:14px}
+body.m .answers{width:100%;gap:12px;margin-top:16px;justify-content:flex-start}
+body.m .card,body.m .card.tall{width:calc(50% - 6px);height:173px}
+body.m .card.tall{height:236px}
+body.m .card .lbl{left:44px;right:8px;bottom:24px;font-size:14px;line-height:18px}
+body.m .card.tall .lbl{left:12px;bottom:12px}
+body.m .card .box{left:12px;bottom:24px}
+body.m .card.tall .lbl{font-size:14px}
+body.m .tile{width:100%;height:auto;flex-direction:row;padding:16px;justify-content:flex-start;gap:16px}
+body.m .tile img{width:64px;height:64px}
+body.m .tile b{text-align:left;font-size:15px;line-height:20px}
+body.m .card.none{width:100%;height:80px}
+body.m .card .info{right:8px;top:8px;width:28px;height:28px}
+body.m .res{padding:16px 16px 48px}
+body.m .res .acts{display:none}
+body.m .lblh{margin-top:20px}
+body.m .chips{display:none}
+body.m .ans-acc{display:block;border:1px solid var(--line);border-radius:8px}
+body.m .ans-acc summary{padding:14px 16px;font-weight:700;font-size:13px;letter-spacing:1px;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+body.m .ans-acc summary::after{content:"+";font-size:18px;line-height:14px}
+body.m .ans-acc[open] summary::after{content:"–"}
+body.m .ans-acc .chips{display:flex;padding:0 16px 16px}
+body.m .rec-h{flex-direction:column;gap:16px;margin-top:28px}
+body.m .rec-h h2{font-size:26px;line-height:32px}
+body.m .rec-acts{flex-direction:column-reverse;align-items:stretch;gap:10px}
+body.m .rec-h .btn{width:100%}
+body.m .reccard{flex-direction:column;height:auto;border-radius:16px}
+body.m .reccard .im{width:100%;height:280px;align-items:center;padding-top:0}
+body.m .reccard .im img{width:240px;height:240px}
+body.m .reccard .dt{padding:24px 20px;gap:16px}
+body.m .reccard h3{font-size:28px;line-height:34px}
+body.m .pa{flex-direction:column;height:auto;align-items:stretch;gap:16px}
+body.m .price{font-size:30px}
+body.m .alts{flex-direction:column;gap:16px}
+body.m .altc{width:100%}
+body.m .alt-h{margin-top:40px}
+body.m .alt-h h2{font-size:22px;line-height:28px}
+body.m .cmp{padding:16px 0 32px}
+body.m .cmp .bk,body.m .cmp h1,body.m .cmp .lead{margin-left:16px;margin-right:16px;display:block}
+body.m .cmp h1{font-size:28px}
+body.m .scr{overflow-x:auto;margin-top:16px;padding-bottom:8px}
+body.m .ctab{display:block;width:max-content;margin-top:0;min-width:100%;padding:0 16px}
+body.m .ctab .lab{display:none}
+body.m .ctab .cols{display:flex;width:max-content}
+body.m .col{width:150px;margin-right:0}
+body.m .chd{height:auto;padding:8px 10px 16px;gap:6px}
+body.m .chd .im{height:100px}
+body.m .chd .btn{font-size:13px;height:40px}
+body.m .mrow{display:block}
+.mrow{display:none}
+body.m .rows-d{display:none}
+body.m .rows-m{display:block}
+.rows-m{display:none}
+body.m .slots{display:none}
+body.m .mslot{display:flex}
+.mslot{display:none}
+body.m .mrowlab{position:sticky;left:16px;font-size:14px;font-weight:600;padding:14px 0 4px;width:calc(390px - 32px);color:var(--ink)}
+body.m .mrowlab.sp{font-weight:500}
+body.m .mrowv{display:flex;border-bottom:1px solid #e6e6e6}
+body.m .mrowv .cell{width:150px;border:0;height:40px;padding:0 6px;font-size:13px}
+body.m .msec{position:sticky;left:0;height:36px;display:flex;align-items:center;padding:0 16px;margin:0 -16px;background:#f4f8fb;font-size:11px;font-weight:700;color:#6b6b6b;width:390px}
+body.m .addm{margin:16px;border:2px dashed #b9d6ea;border-radius:8px;padding:14px;text-align:center;color:var(--blue);font-weight:600;font-size:14px;cursor:pointer;background:#f8fbfd;width:calc(390px - 32px);position:sticky;left:16px}
+
+/* ===== Printer Assistant additions (same design system as the camera selector) ===== */
+.pc .bl.plain{display:block;font-size:12px;line-height:17px;color:#323232}
+.pc .bl.plain.col b{font-weight:700;color:#000}
+.pc .im>img{object-fit:contain}
+.pc .tg i.ic{display:inline-flex;align-items:center;gap:5px}
+/* photo cards with 2–3 answers */
+.card.wide{width:384px;height:264px}
+.card.wide .lbl{left:18px;right:18px;bottom:18px;align-items:flex-end;font-size:18px}
+.card.wide img.ph{object-position:center}
+/* icon tiles that allow several answers */
+.tile.sm{position:relative;width:282px;height:76px;flex-direction:row;justify-content:flex-start;gap:14px;padding:0 54px 0 16px;border-radius:12px}
+.tile.sm img.ti{width:40px;height:40px;object-fit:contain;flex:none;filter:invert(33%) sepia(95%) saturate(1900%) hue-rotate(180deg) brightness(92%) contrast(101%);mix-blend-mode:multiply}
+.tile.sm[data-v="tank"] img.ti{filter:url(#tintBlue);mix-blend-mode:normal}
+.tile.sm b{font-size:15px;line-height:20px;color:#000;font-weight:600;text-align:left}
+.tile .tbox{position:absolute;right:16px;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:6px;border:2px solid #b8babc;background:#fff;display:flex;align-items:center;justify-content:center}
+.tile .tbox img{width:14px;height:14px;display:none}
+.tile.sel .tbox{background:var(--blue);border-color:var(--blue)}
+.tile.sel .tbox img{display:block}
+.tile.sm:hover .tbox{border-color:var(--blue)}
+/* compare + results extras */
+.no{display:inline-flex;align-items:center;gap:6px;background:#f5f6f6;border:1px solid #d0d2d3;color:#5e6063;border-radius:14px;padding:4px 12px;font-size:12px;font-weight:600}
+.miss{font-size:13px;line-height:19px;color:var(--grey);margin-top:10px}
+.miss b{color:var(--ink);font-weight:600}
+.tag.x{background:#fff;border:1px dashed #b8babc;color:#6e7276}
+.altc .im img,.reccard .im img{mix-blend-mode:multiply}
+.ctab .cell.t{font-size:13px;line-height:18px}
+.lead2{font-size:13px;color:#6b6b6b;margin-top:6px}
+.srcnote{font-size:11px;color:#777;margin-top:18px;line-height:16px}
+@media (max-width:1300px){.tile.sm{width:calc(33.333% - 14px)}}
+body.m .card.wide{width:100%;height:150px}
+body.m .card.wide .lbl{left:14px;right:14px;bottom:12px;font-size:16px}
+body.m .tile.sm{width:100%;height:64px;gap:14px;padding:0 52px 0 14px}
+body.m .tile.sm img.ti{width:34px;height:34px}
+body.m .tile.sm b{font-size:15px;line-height:20px;text-align:left}
+body.m .tile .tbox{left:auto;right:14px;top:50%;margin-top:-11px;width:22px;height:22px}
+body.m .tile .tbox img{width:14px;height:14px}
+body.m .pc .bl.plain{font-size:13px;line-height:18px}
+a.btn{text-decoration:none}
+#quiz:not(.has-ans) .q .top{visibility:hidden}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tintBlue" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0.447  0 0 0 0 0.741  -0.9 -1.2 -0.4 0 1.9" result="t"/><feComposite in="t" in2="SourceGraphic" operator="in"/></filter></svg>
+<div id="phone">
+<div class="sb"><span>9:41</span><span class="ic"><svg viewBox="0 0 18 12" fill="#111"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5" width="3" height="7" rx=".8"/><rect x="10" y="2.5" width="3" height="9.5" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 16 12" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"><path d="M1 4.2a10 10 0 0 1 14 0"/><path d="M3.6 7a6.4 6.4 0 0 1 8.8 0"/><circle cx="8" cy="10" r="1" fill="#111" stroke="none"/></svg><svg viewBox="0 0 27 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3.2" stroke="#111" opacity=".4"/><rect x="2" y="2" width="19" height="8" rx="2" fill="#111"/><rect x="24" y="4" width="2" height="4" rx="1" fill="#111" opacity=".5"/></svg></span></div>
+<i class="isl"></i>
+<div id="app">
+  <!-- Headers -->
+  <template id="hdr">
+    <div class="hdr-d only-d"><div class="wrapx"><div class="hin">
+      <div class="h1r">
+        <a class="logo-c" data-go="plp" title="Canon"></a><span class="vdiv"></span>
+        <span class="store">Store <img src="img/plp/chev-d.svg" alt=""></span>
+        <div class="hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search the Canon Store</div>
+        <div class="hicons">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.2-2.4 3.2-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/></svg><span class="vdiv"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.5 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span class="vdiv"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.6" stroke-linejoin="round"><path d="M4 9h16l-1.5 10.5h-13z"/><path d="M8.5 9l3.5-5 3.5 5"/></svg>
+        </div>
+      </div>
+      <nav><a>Cameras</a><a>Ink, Toner &amp; Paper</a><a>Printers &amp; Office</a><a>Lenses</a><a>Video Cameras &amp; Camcorders</a><a>Accessories &amp; More Products</a><a>Gifts &amp; Buying Guides</a><a>Offers</a></nav>
+    </div></div></div>
+    <div class="hdr-m only-m">
+      <div class="tr"><a class="logo-c" data-go="plp" title="Canon"></a>
+        <span class="store">Store <img src="img/plp/chev-d.svg" alt=""></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.6" stroke-linejoin="round"><path d="M4 9h16l-1.5 10.5h-13z"/><path d="M8.5 9l3.5-5 3.5 5"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+      <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="#323232" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search the Canon Store</div>
+    </div>
+  </template>
+
+  <!-- PLP: Home Printers (canon.co.uk/store/home-printers/) -->
+  <section id="plp">
+    <div data-hdr></div>
+    <main class="plp-main">
+      <div class="bc"><img class="only-m" src="img/plp/chev-bold.svg" alt="" style="transform:rotate(180deg)"><span class="only-d">Home</span><img class="only-d" src="img/plp/chev-r.svg" alt=""><span>Printers</span><img class="only-d" src="img/plp/chev-r.svg" alt=""><span class="only-d">Home Printers</span></div>
+      <h1 class="plp-h1">HOME PRINTERS</h1>
+      <p class="plp-p">A Canon home printer is built to fit your busy lifestyle. From professional photographers printing their latest snaps to busy home office use, we’ve got the printer for you.</p>
+      <div class="rm">Read more <img class="only-m" src="img/plp/chev-blue.svg" alt=""></div>
+      <div class="plp-cols">
+        <aside class="flt only-d" id="flt"></aside>
+        <div>
+          <div class="mfilt only-m">
+            <div class="fb">FILTER</div>
+            <div class="hs"><span>Hide out of stock items</span><img src="img/plp/switch.svg" alt=""></div>
+            <div class="sort"><span>Sort By: Best Sellers</span><img src="img/plp/chev-d.svg" alt=""></div>
+            <div class="notice"><span>We’ve hidden items that are currently out of stock.</span><img src="img/plp/ellipse.svg" alt=""></div>
+          </div>
+          <div class="tb only-d">
+            <div class="seg"><div><i>▦</i>Grid</div><div><i>☰</i>List</div></div>
+            <div class="sort"><span>Sort By: Best Sellers</span><img src="img/plp/chev-d.svg" alt=""></div>
+            <div class="sp"></div>
+            <div class="pg"><img class="lf" src="img/plp/chev-bold.svg" alt=""><div class="pn"><span>1</span><img src="img/plp/chev-d.svg" alt=""></div><span style="white-space:pre">/  2</span><img src="img/plp/chev-r2.svg" alt=""></div>
+          </div>
+          <p class="nres">14 results</p>
+          <div class="pgrid" id="pgrid"></div>
+        </div>
+      </div>
+    </main>
+    <p class="mnote">Concept mock, not a live build</p>
+  </section>
+
+  <!-- Questions -->
+  <section id="quiz" class="hidden">
+    <div data-hdr></div>
+    <div class="prog-h" id="progH"></div>
+    <div class="wrap-d"><div id="qs"></div></div>
+    <div class="prog-v" id="progV"></div>
+  </section>
+
+  <!-- Results -->
+  <section id="results" class="hidden"><div data-hdr></div><div class="res" id="resBody"></div></section>
+  <!-- Compare -->
+  <section id="compare" class="hidden"><div data-hdr></div><div class="cmp" id="cmpBody"></div></section>
+</div>
+<aside class="zoe" id="zoe" role="dialog" aria-label="Canon Printer Assistant">
+  <div class="zh">
+    <div class="ztile"><img src="img/zoe/sparkle-white.svg" alt=""></div>
+    <div class="tt">Canon Printer Assistant</div>
+    <button id="zRestart" aria-label="Restart"><img src="img/zoe/restart.svg" alt=""></button>
+    <button id="zMin" aria-label="Minimise"><img src="img/zoe/minimise.svg" alt=""></button>
+    <button id="zClose" aria-label="Close"><img src="img/zoe/close.svg" alt=""></button>
+  </div>
+  <div class="zc" id="zConv"></div>
+  <div class="zf">
+    <form class="zrow" id="zForm">
+      <div class="zfield">
+        <input id="zInput" placeholder="Ask about returns, the guarantee or repairs" autocomplete="off">
+      </div>
+      <button type="submit" class="zbtn send" aria-label="Send"><img src="img/zoe/send.svg" alt=""></button>
+    </form>
+    <p class="znote">You're chatting with an AI assistant.</p>
+  </div>
+</aside>
+<i class="hbar"></i>
+</div>
+
+<div class="devsw"><button id="bd" class="on">Desktop</button><button id="bm">Mobile</button></div>
+
+<script>
+const I='img/';
+const OA=id=>`https://orca-assets.zoovu.com/zoovu/${id}`;
+
+/* ============ ASSISTANT: questions, answers and flow are those of the live Printer Selector (Home branch) ============
+   The first question ("The printer will be used at…") is skipped: the shopper is already in Home Printers, so the answer is Home. */
+const Q=[
+ {id:'need',type:'single',wide:true,title:"I'd like to...",sub:'Please choose one',
+  opts:[['print','Print only','img/need-print.jpg','For printing only, Canon offers printers ranging from portable photo printers to A3 printers.'],
+        ['mfp','Print, copy and scan','img/need-mfp.jpg','All our multifunctional printers can print up to A4. Many come with an Automatic Document Feeder to easily copy and scan multiple pages.']]},
+ {id:'content',type:'single',wide:true,info:true,title:"I'll be printing...",sub:'Please choose one',
+  opts:[['both','Photos & documents','img/content-both.jpg','From printing emails, homework or your best photos - your printer needs to be a real all-rounder!'],
+        ['photos','Just photos','img/content-photos.jpg','You want to print photos to share, decorate, exhibit or even sell.'],
+        ['docs','Just documents','img/content-docs.jpg','You only want to print documents such as reports, emails, boarding passes, recipes and maps.']]},
+ {id:'freq',type:'single',wide:true,title:'I would like to print…',sub:'Please choose one',
+  opts:[['few','A few times a week','img/freq-few.jpg'],['daily','Almost Daily','img/freq-daily.jpg']]},
+ {id:'int',type:'multi',tile:'sm',title:'I’m also interested in…',sub:'Pick as many as you want',btn:'Show results',
+  opts:[['mono','Mono only',OA('8b6fefc6-2c0f-45df-a669-e81b0fc1fe61')],['adf','ADF',OA('2e8ba660-4d9e-49b8-b54a-0310f18fd075')],['tank','Refillable tank',OA('b4d8a9f9-ee39-480a-8700-ad985ab8c136')],
+        ['cloud','Cloud services',OA('798737a2-10e8-4023-8e45-4a1f3ab67702')],['touch','Touchscreen',OA('5a34d738-eabc-42a0-8b1d-3c4e24e9324b')],['mem','Memory card',OA('b2e2067d-7eb9-4bf3-8ec1-ccbd93723a40')],
+        ['eth','Ethernet cable port',OA('a1463227-ea16-46cb-a025-bd466898a402')],['a3','A3 printing',OA('26e171d9-2383-4e31-9333-7698d31564b1')],['hq','High quality photos',OA('842f3d7b-9e12-4acc-ab89-5e8b82a06a98')],
+        ['fax','Fax',OA('2dc6eb2d-d933-4e4e-af75-2c9f4d1b33aa')],['cd','CD/DVD Media printing',OA('a1b32c29-6454-4551-a1be-02e2c55bfd76')],['duplex','2-sided printing',OA('9b069727-7e07-4adb-a81e-8c29846d0cd9')]]}
+];
+const INT=Object.fromEntries(Q[3].opts.map(o=>[o[0],o[1]]));
+
+/* ============ PRODUCTS: the 14 printers of canon.co.uk/store/home-printers (checked 16 Dec 2026) ============ */
+const CDN=(id,w=800)=>`https://i1.adis.ws/i/canon/${id}?w=${w}&bg=rgb(245,246,246)&fmt=webp&qlt=80&sm=aspect&aspect=1:1`;
+const ST='https://www.canon.co.uk/store/';
+const SALE='#c8102e',AUTO='#a4262c',DARK='#323232';
+const PR=[
+ {id:'mg2551s',s:'PIXMA MG2551S',n:'Canon PIXMA MG2551S Colour 3-in-1 Inkjet Printer, Grey',im:'0727C068_PIXMA-MG2551S_01',u:'canon-pixma-mg2551s-colour-3-in-1-inkjet-printer-grey/0727C068/',rt:'4.2 (3607)',tags:[['SALE',SALE]],col:'Grey',
+  bl:['3-in-1 home inkjet printer','A4, print, copy, scan','USB connectivity¹'],p:'29.99',was:'34.99',save:'5.00',nodl:1,
+  func:'Print, copy, scan',paper:'A4',conn:'USB',mfp:1,entry:1,net:0},
+ {id:'pro200s',s:'PIXMA PRO-200S',n:'Canon PIXMA PRO-200S A3 Plus Colour Photo Wireless Printer',im:'6875C008_PIXMA%20PRO-200S_01',u:'canon-pixma-pro-200s-a3-plus-colour-photo-wireless-printer/6875C008/',rt:'4.7 (25)',tags:[['AUTO-INK DELIVERY',AUTO]],col:'Black',
+  bl:['Professional inkjet photo printer','A3+, print only','Wi-Fi & Ethernet, 3-inch LCD screen, Professional Print & Layout plugin'],p:'459.99',mo:'19.17',
+  func:'Print only',paper:'A3+',conn:'Wi-Fi, Ethernet',photo:1,hq:1,docs:0,eth:1,a3:1,net:1},
+ {id:'g3590',s:'PIXMA G3590',n:'Canon PIXMA G3590 3-in-1 Refillable MegaTank Inkjet Printer',im:'6706C008_PIXMA-G3590_02',u:'canon-pixma-g3590-3-in-1-refillable-megatank-inkjet-printer/6706C008/',rt:'4.4 (114)',tags:[['AUTO-INK DELIVERY',AUTO]],col:'Black',
+  bl:['3-in-1 home inkjet printer','A4, print, copy, scan','Wi-Fi, automatic duplex printing, 100-sheet capacity'],p:'249.99',mo:'10.42',
+  func:'Print, copy, scan',paper:'A4',conn:'Wi-Fi',mfp:1,tank:1,duplex:1,cloud:1,net:1},
+ {id:'ts3750i',s:'PIXMA TS3750i',n:'Canon PIXMA TS3750i Wireless Colour All-in-One Inkjet Photo Printer, Black',im:'6671C008_PIXMA-TS3750i_01',u:'canon-pixma-ts3750i-wireless-colour-all-in-one-inkjet-photo-printer-black/6671C008/',rt:'4.4 (1069)',rv:'1 of 1069 reviewers received a sample product or took part in a promotion',
+  tags:[['PIXMA PRINT PLAN',DARK],['AUTO-INK DELIVERY',AUTO],['50% DISCOUNT FOR 3 MONTHS',DARK]],col:'Black',
+  bl:['All-in-one inkjet printer for home use','A4, print, copy and scan','Wi-Fi printing, 3.8 cm mono LCD and print from smartphone capability'],p:'49.99',
+  func:'Print, copy, scan',paper:'A4',conn:'Wi-Fi',mfp:1,entry:1,net:1},
+ {id:'tr4755i',s:'PIXMA TR4755i',n:'Canon PIXMA TR4755i Wireless Colour All-in-One Inkjet Photo Printer, Black',im:'5074C038_PIXMA-TR4755i_01',u:'canon-pixma-tr4755i-wireless-colour-all-in-one-inkjet-photo-printer-black/5074C038/',rt:'4.2 (545)',
+  tags:[['SALE',SALE],['PIXMA PRINT PLAN',DARK],['AUTO-INK DELIVERY',AUTO],['50% DISCOUNT FOR 3 MONTHS',DARK]],col:'Black',
+  bl:['4-in-1 home and office inkjet printer','A4 print, copy, scan, fax','Wi-Fi, Cloud Link, 20-sheet ADF¹ and auto 2-sided printing'],p:'49.99',was:'69.99',save:'20.00',
+  func:'Print, copy, scan, fax',paper:'A4',conn:'Wi-Fi, Cloud Link',mfp:1,entry:1,adf:1,fax:1,cloud:1,duplex:1,net:1},
+ {id:'ix6850',s:'PIXMA iX6850',n:'Canon PIXMA iX6850',im:'8747B008_PIXMA-iX6850_2',u:'canon-pixma-ix6850/8747B008/',rt:'4.3 (354)',tags:[],col:'Black',
+  bl:['5-ink office inkjet printer','A3+, print only','Wi-Fi, Ethernet, Cloud Link'],p:'179.99',
+  func:'Print only',paper:'A3+',conn:'Wi-Fi, Ethernet, Cloud Link',photo:1,docs:1,eth:1,a3:1,cloud:1,net:1},
+ {id:'ts705a',s:'PIXMA TS705a',n:'Canon PIXMA TS705a Inkjet Printer',im:'3109C006_TS705_01',u:'canon-pixma-ts705a-inkjet-printer/3109C028/',rt:'4.3 (710)',rv:'5 of 710 reviewers received a sample product or took part in a promotion',tags:[['SALE',SALE],['AUTO-INK DELIVERY',AUTO]],col:'Black',
+  bl:['5-ink small office or home inkjet printer','A4, print only','Wi-Fi, Ethernet, Cloud Link'],p:'49.99',was:'59.99',save:'10.00',
+  func:'Print only',paper:'A4',conn:'Wi-Fi, Ethernet, Cloud Link',photo:1,docs:1,eth:1,cloud:1,duplex:1,net:1},
+ {id:'ts8750',s:'PIXMA TS8750',n:'Canon PIXMA TS8750 Wireless Colour All-In-One Inkjet Photo Printer, Black',im:'6152C008_PIXMA_TS8750_01',u:'canon-pixma-ts8750-wireless-colour-all-in-one-inkjet-photo-printer-black/6152C008/',rt:'4.6 (309)',tags:[['AUTO-INK DELIVERY',AUTO]],col:'Black',
+  bl:['3-in-1 home inkjet printer','A4, print, copy, scan','200-sheet plain paper capacity, Wi-Fi, mobile printing, SD card printing'],p:'149.99',
+  func:'Print, copy, scan',paper:'A4',conn:'Wi-Fi, SD card',mfp:1,photo:1,hq:1,docs:1,mem:1,touch:1,duplex:1,cloud:1,net:1},
+ {id:'g3570',s:'PIXMA G3570',n:'Canon PIXMA G3570 Wireless Colour 3-in-1 Refillable MegaTank Printer, Black',im:'5805C008_PIXMA-G3570_1',u:'canon-pixma-g3570-wireless-colour-3-in-1-refillable-megatank-printer-black/5805C008/',rt:'4.2 (200)',tags:[['3-YEAR WARRANTY',DARK],['AUTO-INK DELIVERY',AUTO]],col:'Black',
+  bl:['3-in-1 home inkjet printer with refillable ink tanks','A4 print, copy, scan','Wi-Fi and Cloud connectivity, 100-sheet capacity and 3.4 cm LCD screen'],p:'229.99',
+  func:'Print, copy, scan',paper:'A4',conn:'Wi-Fi, Cloud',mfp:1,tank:1,cloud:1,net:1,war3:1},
+ {id:'g4570',s:'PIXMA G4570',n:'Canon PIXMA G4570 Wireless Colour All-in-one Refillable MegaTank Inkjet Printer',im:'5807C008_PIXMA-G4570_03',u:'canon-pixma-g4570-wireless-colour-all-in-one-refillable-megatank-inkjet-printer/5807C008/',rt:'4.0 (100)',rv:'16 of 100 reviewers received a sample product or took part in a promotion',tags:[['3-YEAR WARRANTY',DARK],['AUTO-INK DELIVERY',AUTO]],col:'Black',
+  bl:['4-in-1 home inkjet printer with refillable ink tanks','A4 print, copy, scan, fax','Wi-Fi and Cloud connectivity, 100-sheet capacity, ADF and 3.4 cm LCD screen'],p:'259.99',
+  func:'Print, copy, scan, fax',paper:'A4',conn:'Wi-Fi, Cloud',mfp:1,tank:1,adf:1,fax:1,cloud:1,net:1,war3:1},
+ {id:'gx1051',s:'MAXIFY GX1051',n:'Canon MAXIFY GX1051 Wireless Colour 3-in-1 Refillable MegaTank Inkjet Printer + 3 Extra High Yield Black Ink Bottles',im:'6169C032_MAXIFY-GX1051_01',u:'canon-maxify-gx1051-wireless-colour-3-in-1-refillable-megatank-inkjet-printer-3-extra-high-yield-black-ink-bottles/6169C032/',rt:'4.5 (66)',rv:'10 of 66 reviewers received a sample product or took part in a promotion',tags:[['AUTO-INK DELIVERY',AUTO]],col:'White',
+  bl:['3-in-1 inkjet printer for home office','A4, print, copy, scan','Up to 17,000 black page yield with supplied ink bottles¹, Wi-Fi'],p:'374.99',
+  func:'Print, copy, scan',paper:'A4',conn:'Wi-Fi',mfp:1,tank:1,duplex:1,net:1},
+ {id:'tr7650',s:'PIXMA TR7650',n:'Canon PIXMA TR7650 All-In-One Inkjet Printer',im:'4452C028_PIXMA-TR7650_01',u:'canon-pixma-tr7650-all-in-one-inkjet-printer/4452C028/',rt:'4.3 (77)',tags:[['AUTO-INK DELIVERY',AUTO]],col:'Black',
+  bl:['All-In-One home office multifunction printer with 20-Sheet ADF','A4, print, copy, scan, fax','Wi-Fi, mobile and cloud connectivity, 7.5 cm colour touchscreen'],p:'179.99',
+  func:'Print, copy, scan, fax',paper:'A4',conn:'Wi-Fi, Cloud',mfp:1,adf:1,fax:1,cloud:1,touch:1,duplex:1,net:1},
+ {id:'gx2051',s:'MAXIFY GX2051',n:'Canon MAXIFY GX2051 Wireless Colour All-in-One Refillable MegaTank Inkjet Printer + 3 Extra High Yield Black Ink Bottles',im:'6171C030_MAXIFY-GX2051_01',u:'canon-maxify-gx2051-wireless-colour-all-in-one-refillable-megatank-inkjet-printer-3-extra-high-yield-black-ink-bottles/6171C030/',rt:'4.5 (37)',rv:'13 of 37 reviewers received a sample product or took part in a promotion',tags:[['AUTO-INK DELIVERY',AUTO]],col:'White',
+  bl:['4-in-1 inkjet printer for home office','A4, print, copy, scan, fax','Up to 17,000 black page yield with supplied ink bottles¹, Wi-Fi'],p:'429.99',mo:'17.92',
+  func:'Print, copy, scan, fax',paper:'A4',conn:'Wi-Fi, Ethernet',mfp:1,tank:1,adf:1,fax:1,eth:1,duplex:1,net:1},
+ {id:'bx110',s:'MAXIFY BX110',n:'Canon MAXIFY BX110 Portable Colour Inkjet Printer with Battery',im:'7069C026_MAXIFY-BX110-with-Battery_IC_01',u:'canon-maxify-bx110-portable-colour-inkjet-printer-with-battery/7069C042/',rt:'5.0 (21)',tags:[['SALE',SALE],['AUTO-INK DELIVERY',AUTO]],col:'Black',
+  bl:['Business portable printer with rechargeable battery','A4, print only','Wi-Fi, Wireless, 1.44” OLED Screen, USB charge'],p:'199.99',was:'259.99',save:'60.00',
+  func:'Print only',paper:'A4',conn:'Wi-Fi',docs:1,net:1,port:1}
+];
+PR.forEach(p=>{p.url=ST+p.u;p.img=CDN(p.im)});
+const byId=id=>PR.find(p=>p.id===id);
+const money=v=>'£'+Number(v).toLocaleString('en-GB',{minimumFractionDigits:2});
+
+let A={};            // answers
+let removed=[];      // compare
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+/* headers */
+$$('[data-hdr]').forEach(el=>el.innerHTML=$('#hdr').innerHTML);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
+
+/* ----- PLP (rendered from data) ----- */
+const P='img/plp/';
+function pcard(c,i){
+  const stars=Array(5).fill(`<img src="${P}star.svg" alt="">`).join('');
+  return `<article class="pc${i>=2?' hm':''}">
+   <div class="im"><img src="${c.img}" alt="${c.n}"><span class="qv">QUICK VIEW</span></div>
+   <div class="bd">
+    <p class="nm"><b>${c.n}</b></p>
+    <div class="rt">${stars}<span>  ${c.rt}</span></div>
+    ${c.rv?`<p class="rv">${c.rv}</p>`:''}
+    ${c.tags.length?`<div class="tg">${c.tags.map(t=>`<i style="background:${t[1]}">${t[0]}</i>`).join('')}</div>`:''}
+    <div class="bl plain col">Colour: <b>${c.col}</b></div>
+    ${c.bl.map(b=>`<div class="bl plain">${b}</div>`).join('')}
+    <div class="pr"><b>${money(c.p).replace('£','£ ')}</b>${c.was?`<div class="was"><s>Was ${money(c.was)}</s><em>Save ${money(c.save)}</em></div>`:''}${c.mo?`<span class="mo">From ${money(c.mo)} per month</span>`:''}</div>
+    ${c.nodl?'':'<span class="dl">Free Standard Delivery</span>'}<span class="st">In stock online</span>
+    <div class="add">ADD TO BASKET</div><span class="wl">♡  Add to Wishlist</span>
+   </div></article>`;
+}
+const ENTRY=`<div class="entry only-d" data-act="start" role="button" tabindex="0"><div class="ph"><img src="${OA('6f8e3f86-91c8-4702-9e5c-da70fc52e2ae')}" alt=""></div>
+  <div class="eb"><h3>Cannot decide?</h3><p>Answer a few questions and we will pick the printers that fit you.</p><button class="btn" data-act="start">Help me choose</button></div></div>`;
+const BANNER=`<div class="banner only-m" data-act="start" role="button" tabindex="0"><div class="ph"><img src="${OA('6f8e3f86-91c8-4702-9e5c-da70fc52e2ae')}" alt=""></div>
+  <div class="bb"><h3>Not sure which printer?</h3><p>Answer a few questions and we will pick the printers that fit you.</p><button class="btn" data-act="start">Help me choose</button></div></div>`;
+$('#pgrid').innerHTML=PR.slice(0,8).map((c,i)=>(i===1?pcard(c,i)+ENTRY:pcard(c,i)+(i===0?BANNER:''))).join('');
+(function(){
+ const ch=`<img class="ch" src="${P}chev-d.svg" alt="">`;
+ const head=t=>`<div class="fr"><b>${t}</b>${ch}</div>`;
+ const item=t=>`<div class="fr"><span>${t}</span></div>`;
+ $('#flt').innerHTML=`<div class="fh">Filters</div>
+  <div class="fr sw"><span>Hide out of stock items</span><img src="${P}switch.svg" alt=""></div>
+  <div class="nw"><div class="notice"><span>We’ve hidden items that are currently out of stock.</span><img src="${P}ellipse.svg" alt=""></div></div>
+  <div class="fr pr"><b style="flex:none">Price</b><span style="flex:none">Use the slider or text box to adjust your price range</span><div class="rl"><span>£ 34</span><span>£ 460</span></div><img src="${P}slider.svg" alt=""></div>
+  ${head('Collection')}${item('MegaTank (3)')}
+  ${head('Colour')}${['Black (11)','Grey (1)','White (2)'].map(item).join('')}
+  ${['Connectivity','Features','Function','Good for','OS Support','Paper size','Printer Brand','Printer Series','Printing Type','Subscription Type','Usage','Weight (kg)','Promotions','Printer Model'].map(head).join('')}`;
+})();
+
+const isM=()=>document.body.classList.contains('m');
+function scrollToEl(el,off=0,smooth=true){
+  const sc=isM()?$('#app'):document.scrollingElement,base=isM()?sc.getBoundingClientRect().top:0;
+  sc.scrollTo({top:el.getBoundingClientRect().top-base+sc.scrollTop-off,behavior:smooth?'smooth':'instant'});
+}
+function scrollTop0(){window.scrollTo({top:0,behavior:'instant'});$('#app').scrollTo({top:0,behavior:'instant'})}
+function show(id){
+  ['plp','quiz','results','compare'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));
+  scrollTop0();
+  if(id!=='results'&&typeof closeChat==='function')closeChat();
+  if(typeof cmpBarUpdate==='function')cmpBarUpdate();
+  $('#progV').style.display=id==='quiz'&&!document.body.classList.contains('m')?'flex':'none';
+}
+
+/* ----- questions ----- */
+function qHTML(q,i){
+  let h=`<div class="q hidden" id="q-${q.id}" data-i="${i}">
+   <div class="top"><button class="txt" data-act="restart">Start over</button></div>
+   <h2>${q.title}</h2><p class="sub">${q.sub}</p><div class="answers">`;
+  q.opts.forEach(o=>{
+    const v=o[0],l=o[1],im=o[2],inf=o[3];
+    if(q.tile) h+=`<button class="tile ${q.tile}" data-q="${q.id}" data-v="${v}"><span class="tbox"><img src="${I}check.svg" alt=""></span><img class="ti" src="${im}" alt=""><b>${l}</b></button>`;
+    else h+=`<div class="card wide" role="button" tabindex="0" data-q="${q.id}" data-v="${v}">
+      <img class="ph" src="${im}" alt="">
+      <div class="scrim"></div><div class="lbl">${l}</div>
+      ${inf?`<div class="info" data-info="${v}" tabindex="0"><img src="${I}info.svg" alt="i"><span class="tip" role="tooltip">${inf}</span></div>`:''}</div>`;
+  });
+  const hint=`<p class="hint" id="h-${q.id}">Please choose an answer to continue</p>`;
+  h+=`</div>${q.type==='single'?hint:`<div class="nxbar"><button class="btn nxt" data-act="next" data-q="${q.id}">${q.btn}</button>${hint}</div>`}</div>`;
+  return h;
+}
+$('#qs').innerHTML=Q.map(qHTML).join('');
+
+function buildProg(){
+  const n=Q.length+1;
+  $('#progV').innerHTML=$('#progH').innerHTML=Array.from({length:n},()=>'<i></i>').join('');
+}
+buildProg();
+let cur=0;
+function setProg(c){
+  cur=c;
+  [$('#progV'),$('#progH')].forEach(p=>[...p.children].forEach((el,i)=>{el.className=i<c?'done':i===c?'cur':''}));
+}
+
+function startQuiz(){
+  A={used:'home'};removed=[];
+  $('#quiz').classList.remove('has-ans');
+  $$('.card.sel,.tile.sel').forEach(e=>e.classList.remove('sel'));
+  $$('.q').forEach((q,i)=>{q.classList.add('hidden');q.classList.remove('reveal')});
+  showQ(0,false);
+  show('quiz');setProg(0);
+}
+function showQ(i,scroll=true){
+  const el=$$('.q')[i];el.classList.remove('hidden');
+  el.classList.add('reveal');
+  setProg(i);
+  if(scroll)requestAnimationFrame(()=>scrollToEl(el,isM()?26:0));
+}
+function nextIndex(from){ return from+1<Q.length?from+1:-1 }
+document.addEventListener('click',e=>{
+  const inf=e.target.closest('[data-info]');
+  $$('.info.open').forEach(x=>{if(x!==inf)x.classList.remove('open')});
+  if(inf){e.stopPropagation();if(isM()&&!e.target.closest('.tip'))inf.classList.toggle('open');return}
+  const c=e.target.closest('.card[data-q],.tile[data-q]');
+  if(c){pick(c);return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const act=a.dataset.act;
+  if(act==='start')startQuiz();
+  if(act==='restart')startQuiz();
+  if(act==='next')next(a.dataset.q);
+});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.card[data-q],.entry,.banner')){e.preventDefault();e.target.click()}
+});
+function pick(c){
+  const q=Q.find(x=>x.id===c.dataset.q),v=c.dataset.v;
+  if(q.type==='single'){
+    const changed=A[q.id]!==v;
+    $$(`[data-q="${q.id}"][data-v]`).forEach(x=>x.classList.remove('sel'));
+    c.classList.add('sel');A[q.id]=v;
+    clearTimeout(autoT);autoT=setTimeout(()=>autoNext(q.id,changed),350);
+  }else{
+    const set=new Set(A[q.id]||[]);
+    c.classList.toggle('sel');
+    c.classList.contains('sel')?set.add(v):set.delete(v);
+    A[q.id]=[...set];
+  }
+  $('#h-'+q.id).classList.remove('on');
+  $('#quiz').classList.add('has-ans');
+}
+let autoT=null;
+function scrollToQ(el){scrollToEl(el,isM()?26:0)}
+/* single-choice questions move on by themselves */
+function autoNext(id,changed){
+  const i=Q.findIndex(q=>q.id===id),els=$$('.q');
+  if(changed){ // earlier answer changed: later questions start fresh
+    for(let j=i+1;j<Q.length;j++){
+      els[j].classList.add('hidden');els[j].classList.remove('reveal');
+      delete A[Q[j].id];
+      $$(`[data-q="${Q[j].id}"].sel`).forEach(x=>x.classList.remove('sel'));
+    }
+  }
+  const n=nextIndex(i);
+  if(n<0){showResults();return}
+  if(els[n].classList.contains('hidden'))showQ(n);
+  else{setProg(n);scrollToQ(els[n])}
+}
+function next(id){
+  const i=Q.findIndex(q=>q.id===id);
+  const a=A[id];
+  if(!a||(Array.isArray(a)&&!a.length)){$('#h-'+id).classList.add('on');return}
+  const n=nextIndex(i);
+  if(n<0){showResults();return}
+  showQ(n);
+}
+function onScroll(){
+  if($('#quiz').classList.contains('hidden'))return;
+  const a=$('#app'),mid=isM()?a.getBoundingClientRect().top+a.clientHeight*.45:innerHeight*.45;let best=0;
+  $$('.q').forEach((q,i)=>{if(!q.classList.contains('hidden')&&q.getBoundingClientRect().top<mid)best=i});
+  if(best!==cur)setProg(best);
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+$('#app').addEventListener('scroll',onScroll,{passive:true});
+
+/* ----- matching: every answer is one criterion; a printer that meets all of them is a full match ----- */
+function criteria(){
+  const L=[];
+  L.push(A.need==='print'?{label:'Print only',ok:p=>!p.mfp}:{label:'Print, copy and scan',ok:p=>!!p.mfp});
+  L.push({both:{label:'Photos and documents',ok:p=>!!(p.photo&&p.docs)},photos:{label:'Just photos',ok:p=>!!p.photo},docs:{label:'Just documents',ok:p=>!!p.docs}}[A.content]);
+  L.push(A.freq==='daily'?{label:'Prints almost daily',ok:p=>!p.entry}:{label:'Prints a few times a week',ok:p=>true});
+  (A.int||[]).forEach(k=>L.push({label:INT[k],ok:p=>!!p[k]}));
+  return L;
+}
+function rank(){
+  const C=criteria();
+  return PR.map((p,i)=>{const m=C.filter(c=>c.ok(p));return{p,m,miss:C.filter(c=>!c.ok(p)),score:m.length,perfect:m.length===C.length,i}})
+    .sort((a,b)=>b.perfect-a.perfect||b.score-a.score||a.i-b.i).slice(0,4);
+}
+let RES=[];
+
+/* ----- results ----- */
+function chips(){
+  const L=['At home'];
+  L.push({print:'Print only',mfp:'Print, copy and scan'}[A.need]);
+  L.push({both:'Photos and documents',photos:'Just photos',docs:'Just documents'}[A.content]);
+  L.push({few:'A few times a week',daily:'Almost daily'}[A.freq]);
+  (A.int||[]).forEach(k=>L.push(INT[k]));
+  return L;
+}
+function showResults(){
+  RES=rank();
+  const top=RES[0],alts=RES.slice(1),p=top.p;
+  const mt=r=>r.m.map(c=>`<span class="tag m">${c.label}</span>`).join('');
+  const miss=r=>r.miss.length?`<p class="miss"><b>Not covered:</b> ${r.miss.map(c=>c.label).join(', ')}</p>`:'';
+  const ch=chips().map(c=>`<span class="chip">${c}</span>`).join('');
+  const specs=[['Function',p.func],['Paper size',p.paper],['Connectivity',p.conn],['Ink system',p.tank?'Refillable MegaTank':'Ink cartridges'],['Highlights',p.bl[2]]];
+  const sub=a=>`${money(a.p.p)}<small>Inc. VAT${a.p.mo?`. From ${money(a.p.mo)} per month`:''}</small>`;
+  $('#resBody').innerHTML=`
+   <div class="nav"><a class="back" data-act="toq" style="cursor:pointer"><img src="${I}back.svg" alt="">Back to questions</a>
+     <div class="acts"><button class="txt" data-act="restart">Start over</button></div></div>
+   <div class="lblh">YOUR ANSWERS</div>
+   <div class="chips">${ch}</div>
+   <details class="ans-acc"><summary>YOUR ANSWERS (${chips().length})</summary><div class="chips">${ch}</div></details>
+   <div class="rec-h"><div><h2>Our recommendation</h2><p>The best fit for what you told us</p></div>
+     <div class="rec-acts">
+       <button class="txt dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Download results (PDF)</button>
+       <button class="btn ghost" data-act="compare"><svg class="cmpico" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="11.5" height="17" rx="2.2"/><rect x="19" y="3.5" width="11.5" height="17" rx="2.2"/><path d="M4.6 12.3l2.6 2.6 4-4.8"/><path d="M22.6 12.2h4.4"/></svg>Compare printers</button>
+     </div></div>
+   <div class="reccard"><div class="im"><img src="${p.img}" alt="${p.n}"><span class="badge">BEST MATCH</span></div>
+     <div class="dt"><h3>${p.s}</h3><p style="font-size:15px;color:var(--grey);margin-top:-8px">${p.bl[0]}</p>
+      <div><div class="sm">MATCHES YOUR ANSWERS</div><div class="tags">${mt(top)}</div>${miss(top)}</div>
+      <div><div class="sm">ALSO WORTH KNOWING</div><div class="tags"><span class="tag">${p.bl[1]}</span><span class="tag">${p.conn}</span></div>
+        <button class="specbtn" data-act="specs" aria-expanded="false"><span>Show more specs</span><img src="img/plp/chev-d.svg" alt=""></button>
+        <ul class="specl">${specs.map(s=>`<li>${s[0]}: ${s[1]}</li>`).join('')}</ul></div>
+      ${askLink(p.id)}
+      <div class="sp"></div><hr>
+      <div class="pa"><div><span class="price">${money(p.p)}</span>${p.was?`<span class="cb">Save ${money(p.save)}</span>`:''}<small>Inc. VAT${p.mo?`. From ${money(p.mo)} per month`:''}${p.nodl?'':'. Free standard delivery'}</small></div><a class="btn" style="width:200px" href="${p.url}" target="_blank" rel="noopener">View product</a></div></div></div>
+   <div class="alt-h"><h2>These printers will also match your needs</h2><p>Strong matches if you want a different size, style or budget</p></div>
+   <div class="alts">${alts.map(a=>`<div class="altc"><div class="im"><img src="${a.p.img}" alt="${a.p.n}"></div><div class="bd"><h3>${a.p.s}</h3><p class="d">${a.p.bl[0]}. ${a.p.bl[2]}</p>
+     <div class="sm" style="margin:0">MATCHES YOUR ANSWERS</div><div class="tags">${mt(a)}<span class="tag">${a.p.bl[1]}</span></div>${miss(a)}${askLink(a.p.id)}<hr>
+     <div class="price">${sub(a)}</div><a class="btn" href="${a.p.url}" target="_blank" rel="noopener">View product</a></div></div>`).join('')}</div>
+   <p class="pw">Powered by ZOOVU</p><p class="dnote only-m" style="padding:16px 0 0">Concept mock, not a live build</p>`;
+  show('results');
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');if(!a)return;
+  if(a.dataset.act==='toq'){show('quiz');setProg(Q.length-1);requestAnimationFrame(()=>{const els=$$('.q:not(.hidden)');scrollToEl(els[els.length-1],isM()?26:0,false)})}
+  if(a.dataset.act==='compare'){removed=[];renderCmp();show('compare')}
+  if(a.dataset.act==='toresults')show('results');
+  if(a.dataset.act==='specs'){
+    const open=a.getAttribute('aria-expanded')!=='true';
+    a.setAttribute('aria-expanded',open);
+    a.querySelector('span').textContent=open?'Show fewer specs':'Show more specs';
+    a.closest('.dt').querySelector('.specl').classList.toggle('on',open);
+  }
+  if(a.dataset.act==='rm'&&!a.disabled){removed.push(a.dataset.id);renderCmp()}
+  if(a.dataset.act==='add'){removed=removed.filter(x=>x!==a.dataset.id);renderCmp()}
+});
+
+/* ----- compare ----- */
+const CTXT=[['Price',p=>money(p.p)],['Paper size',p=>p.paper],['Connectivity',p=>p.conn]];
+const CYN=[['Copy and scan','mfp'],['Automatic 2-sided printing','duplex'],['Refillable ink tank','tank'],['Automatic document feeder','adf'],['Fax','fax'],['Touchscreen','touch'],['Network connectivity','net'],['Portable printer','port']];
+const yn=v=>v?'<span class="yes">Yes</span>':'<span class="no">No</span>';
+function renderCmp(){
+  const C=criteria();
+  const all=RES.map((r,i)=>({...r,best:i===0}));
+  const cams=all.filter(c=>!removed.includes(c.p.id)),gone=all.filter(c=>removed.includes(c.p.id));
+  const n=cams.length,dis=n<=2?'disabled':'';
+  const mcell=(r,c)=>`<div class="cell">${yn(c.ok(r.p))}</div>`;
+  const col=c=>`<div class="col"><div class="chd"><div class="tr">${c.best?'<span class="bm">BEST MATCH</span>':'<span></span>'}<button class="x" ${dis} data-act="rm" data-id="${c.p.id}" aria-label="Remove ${c.p.s}">×</button></div>
+     <div class="im"><img src="${c.p.img}" alt=""></div><b>${c.p.s}</b><div class="p">${money(c.p.p)}</div><a class="btn" href="${c.p.url}" target="_blank" rel="noopener">View product</a></div>
+     <div class="sec"></div>${C.map(k=>mcell(c,k)).join('')}<div class="sec"></div>${CTXT.map(t=>`<div class="cell t">${t[1](c.p)}</div>`).join('')}${CYN.map(t=>`<div class="cell">${yn(c.p[t[1]])}</div>`).join('')}</div>`;
+  const labels=`<div class="lab"><div class="cl"><b>Your ${n} printers</b><span>Remove the printers you do not need with the × button.</span></div>
+    <div class="sec">MATCHES YOUR ANSWERS</div>${C.map(k=>`<div class="cell l s">${k.label}</div>`).join('')}<div class="sec">KEY SPECS</div>${CTXT.map(t=>`<div class="cell l">${t[0]}</div>`).join('')}${CYN.map(t=>`<div class="cell l">${t[0]}</div>`).join('')}</div>`;
+  const desk=`<div class="ctab only-d">${labels}<div class="cols">${cams.map(col).join('')}</div>${gone.length?`<div class="slots">${gone.map(g=>`<div class="addslot" data-act="add" data-id="${g.p.id}"><span class="pl">+</span>Add ${g.p.s} back<small>Up to 4 printers</small></div>`).join('')}</div>`:''}</div>`;
+  // mobile
+  const head=cams.map(c=>`<div class="col"><div class="chd"><div class="tr">${c.best?'<span class="bm">BEST MATCH</span>':'<span></span>'}<button class="x" ${dis} data-act="rm" data-id="${c.p.id}">×</button></div><div class="im"><img src="${c.p.img}" alt=""></div><b>${c.p.s}</b><div class="p">${money(c.p.p)}</div><a class="btn" href="${c.p.url}" target="_blank" rel="noopener">View product</a></div></div>`).join('');
+  const row=(lab,fn,sp)=>`<div class="mrowlab ${sp?'sp':''}">${lab}</div><div class="mrowv">${cams.map(fn).join('')}</div>`;
+  const bar=`<div class="cbar"><div class="cbar-w"><div class="cbar-in">${cams.map(c=>`<div class="c"><img src="${c.p.img}" alt=""><b>${c.p.s}</b></div>`).join('')}</div></div></div>`;
+  const mob=`${bar}<div class="scr only-m"><div class="ctab"><div class="cols">${head}</div>
+    <div class="msec">MATCHES YOUR ANSWERS</div>${C.map(k=>row(k.label,c=>mcell(c,k))).join('')}
+    <div class="msec">KEY SPECS</div>${CTXT.map(t=>row(t[0],c=>`<div class="cell t">${t[1](c.p)}</div>`,1)).join('')}${CYN.map(t=>row(t[0],c=>`<div class="cell">${yn(c.p[t[1]])}</div>`,1)).join('')}
+    ${gone.map(g=>`<div class="addm" data-act="add" data-id="${g.p.id}">+ Add ${g.p.s} back</div>`).join('')}</div></div>`;
+  $('#cmpBody').innerHTML=`<a class="bk" data-act="toresults">‹&nbsp; Back to results</a><h1>Compare printers</h1>
+   <p class="lead">The ${n} printers that match your answers best. Remove the ones you are not interested in right now, and add them back any time.</p>${desk}${mob}
+   <p class="srcnote">Specifications are taken from the product listings on the Canon UK Store (checked 16 Dec 2026).</p>
+   <p class="dnote only-m">Concept mock, not a live build</p>`;
+  const sc=$('#cmpBody .scr'),inn=$('#cmpBody .cbar-in');
+  if(sc&&inn)sc.addEventListener('scroll',()=>{inn.style.transform=`translateX(${-sc.scrollLeft}px)`},{passive:true});
+  cmpBarUpdate();
+}
+/* the compact bar appears once the full printer cards have scrolled out of view */
+function cmpBarUpdate(){
+  const bar=$('#cmpBody .cbar'),hd=$('#cmpBody .scr .chd');
+  if(!bar||!hd)return;
+  bar.classList.toggle('on',hd.getBoundingClientRect().bottom<=$('#app').getBoundingClientRect().top+60);
+}
+$('#app').addEventListener('scroll',cmpBarUpdate,{passive:true});
+
+/* ----- Canon Printer Assistant: returns, guarantee and repairs for one printer -----
+   Content comes from the Canon UK pages (checked 14 Dec 2026):
+   canon.co.uk/store/returns-policy, canon.co.uk/store/warranty, canon.co.uk/support/consumer/service-and-repair */
+const askLink=id=>`<a class="ask" data-ask="${id}"><img src="img/zoe/sparkle.svg" alt="">Ask about this printer</a>`;
+const zoe=$('#zoe'),zconv=$('#zConv'),zin=$('#zInput');
+let zCam=null;
+const zel=(cls,html)=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;return d};
+const zScroll=()=>{zconv.scrollTop=zconv.scrollHeight};
+const zSync=()=>document.body.classList.toggle('zoe-open',zoe.classList.contains('open')&&!zoe.classList.contains('min'));
+function zChips(list){
+  const r=zel('zchips','');r.dataset.chips='1';
+  list.forEach(t=>{const b=document.createElement('button');b.className='zchip';b.type='button';b.textContent=t;b.onclick=()=>zAsk(t);r.appendChild(b)});
+  return r;
+}
+const SRC={
+  ret:['Canon UK Store · Returns & Refunds','https://www.canon.co.uk/store/returns-policy/'],
+  war:['Canon UK Store · Product Guarantee','https://www.canon.co.uk/store/warranty/'],
+  rep:['Canon UK · Product Service & Repair','https://www.canon.co.uk/support/consumer/service-and-repair/']
+};
+const C0=['How much time do I have to return it?','How long is the guarantee?','What support does Canon offer for repairing broken equipment?'];
+const Z={
+  returns:c=>['ret',`You have 30 days to return the ${c.s}. The return is free and you get a full refund of what you paid. The 30 days start the day after the last item of your order arrives. The printer has to be unused and undamaged, in re-saleable condition and in its original packaging with everything from the box, including manuals and cables. Orders placed from 2 December 2026 can be returned until 31 January 2027.`,['How do I send it back?','When do I get my refund?','What if it arrives faulty?']],
+  howreturn:c=>['ret',`Email store.uk@cc.canon-europe.com with your name, order number, contact number, the product details and the serial number of the ${c.s}. Canon then sends you a returns form and a label. Fill in the form, attach the label to the parcel and follow the instructions. Keep the proof of postage from the courier in case Canon asks for it.`,['When do I get my refund?','What if it arrives faulty?','How long is the guarantee?']],
+  refund:c=>['ret',`Canon refunds the full amount you paid to the card or direct debit you used for the purchase. This happens within 30 days of Canon receiving the printer, and you get a notification when the refund has been issued.`,['How do I send it back?','How long is the guarantee?','What support does Canon offer for repairing broken equipment?']],
+  faulty:c=>['ret',`A faulty printer can still be returned. The re-saleable condition rule does not apply to faulty items. Under the guarantee Canon tries to repair it, and if that is not possible it replaces it with the same model, or an alternative if the model is no longer available. Your legal rights for faulty goods stay the same.`,['How long is the guarantee?','What support does Canon offer for repairing broken equipment?','How do I send it back?']],
+  warranty:c=>['war',(c.war3?`The ${c.s} is listed on the Canon UK Store with a 3-year warranty, so check its product page for the exact terms. `:`The ${c.s} bought from the Canon UK Store has a 2-year manufacturer’s guarantee against manufacturing defects that may cause a breakdown. `)+`If it stops working and you have not damaged it yourself, Canon tries to fix it. If it cannot be repaired, it is replaced with the same model, and the replacement is covered for the rest of the original guarantee. It follows Canon’s European Warranty System (EWS) terms supplied with the printer, so keep your receipt and paperwork.`,['What does the guarantee not cover?','What support does Canon offer for repairing broken equipment?','How much time do I have to return it?']],
+  accident:c=>['war',`Damage caused by accidents or misuse is not covered by the free guarantee, because it is usually covered by contents insurance. Consumables, merchandise, third-party products and smaller accessories are not covered either. A repair that is not covered can still be done at a Canon service centre for a fee.`,['What support does Canon offer for repairing broken equipment?','Does it affect my legal rights?','How long is the guarantee?']],
+  legal:c=>['war',`No. As a consumer you have legal rights for goods that are faulty or not fit for purpose, and Canon’s guarantee does not limit them.`,['How long is the guarantee?','What support does Canon offer for repairing broken equipment?','What does the guarantee not cover?']],
+  repair:c=>['rep',`Canon repairs its products through its service network, and you can arrange a repair online on Canon’s support site. Under the guarantee the repair is free of charge, and outside it the repair is chargeable. Canon confirms when your ${c.s} arrives and you can follow the status in your Canon Account.`,['How do I send it for repair?','What does the guarantee not cover?','How long is the guarantee?']],
+  howrepair:c=>['rep',`Log in to your Canon Account (or create one) and choose “Arrange a Repair” on Canon’s support site. Fill in the fault details and proof of purchase, and Canon tells you which service location handles your ${c.s}. Print the order summary and put it in the box, then post it or take it to that location in person. Canon confirms when it arrives and you can follow the status in your account. Pack the printer securely in the original box or a sturdy double-wall box.`,['How long is the guarantee?','What does the guarantee not cover?','How much time do I have to return it?']],
+  other:c=>['',`I can help with returns, the guarantee and repairs for the ${c.s}. Here are a few things people ask:`,C0]
+};
+function zAnswer(q,c){
+  const t=q.toLowerCase();
+  let k='other';
+  if(/arriv|doa|dead on|faulty|defect/.test(t))k='faulty';
+  else if(/(send|post|ship).*back|return (label|form|process)|how (do|can|should) i return/.test(t))k='howreturn';
+  else if(/refund|money back/.test(t)&&/when|how long|how soon/.test(t))k='refund';
+  else if(/return|refund|change my mind|money back/.test(t))k='returns';
+  else if(/how.*(send|arrange|book|post|take|drop)|arrange a repair/.test(t)&&/repair|fix|service/.test(t))k='howrepair';
+  else if(/accident|misuse|drop|water|spill|not cover|isn.?t covered|exclu/.test(t))k='accident';
+  else if(/legal|statutory|rights/.test(t))k='legal';
+  else if(/repair|fix|broke|broken|service|spare|parts|cost|quote/.test(t))k='repair';
+  else if(/warrant|guarantee|how long|years|cover/.test(t))k='warranty';
+  const [src,text,chips]=Z[k](c);
+  return [text+(src?`<small>Source: <a href="${SRC[src][1]}" target="_blank" rel="noopener">${SRC[src][0]}</a></small>`:''),chips];
+}
+function zStart(id){
+  const c=byId(id);zCam=id;
+  zconv.innerHTML='';
+  zconv.appendChild(zel('zb',`Hi, I’m the Canon Printer Assistant. You’re looking at the ${c.s} (${money(c.p)}). I can help with your questions about returns, the guarantee and repairs for this printer. What would you like to know?`));
+  zconv.appendChild(zChips(C0));
+  zScroll();
+}
+function zAsk(q){
+  q=q.trim();if(!q)return;
+  const c=byId(zCam);
+  zconv.querySelectorAll('[data-chips]').forEach(n=>n.remove());
+  zconv.appendChild(zel('zb me',q.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))));
+  const [a,chips]=zAnswer(q,c);
+  setTimeout(()=>{
+    zconv.appendChild(zel('zb',a));
+    zconv.appendChild(zChips(chips));zScroll();
+  },500);
+  zScroll();
+}
+const zPh=()=>zin.placeholder=(isM()||innerWidth<700)?'Ask a question':'Ask about returns, the guarantee or repairs';
+function openChat(id){
+  zoe.classList.add('open');zoe.classList.remove('min');zSync();zPh();
+  if(zCam!==id||!zconv.children.length)zStart(id);
+  zin.focus({preventScroll:true});
+}
+function closeChat(){zoe.classList.remove('open');zSync()}
+document.addEventListener('click',e=>{const a=e.target.closest('.ask');if(a)openChat(a.dataset.ask)});
+$('#zClose').onclick=closeChat;
+$('#zMin').onclick=()=>{zoe.classList.toggle('min');zSync()};
+$('#zRestart').onclick=()=>{if(zCam)zStart(zCam)};
+$('#zForm').addEventListener('submit',e=>{e.preventDefault();const v=zin.value;zin.value='';zAsk(v)});
+
+/* device switch */
+function setMode(m){
+  document.body.classList.toggle('m',m);
+  if(typeof zPh==='function')zPh();
+  $('#bd').classList.toggle('on',!m);$('#bm').classList.toggle('on',m);
+  $('#progV').style.display=!m&&!$('#quiz').classList.contains('hidden')?'flex':'none';
+  if(!$('#compare').classList.contains('hidden'))renderCmp();
+}
+$('#bd').onclick=()=>setMode(false);$('#bm').onclick=()=>setMode(true);
+if(innerWidth<700){document.body.classList.add('real');setMode(true);$('.devsw').style.display='none'}
+show('plp');
+</script>
+</body>
+</html>
